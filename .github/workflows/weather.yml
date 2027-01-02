@@ -1,0 +1,65 @@
+# The real weather for Parallax Atlas (N7). Lives in the public repository parallax-atlas-satdata as .github/workflows/weather.yml; written in parallax-atlas, tools/weather/ (INSTALL.md there).
+#
+# Twice an hour, and after every push (the satellites of the day): fetch NOAA's newest open files, build one small checked set (about 6 MB), and publish it as weather/ next to what the repository holds.
+# The weather is never committed, so the repository does not grow. When a source fails its last good files stay; when everything fails the last good set stays; the satellites are published in any case.
+# No secret, no key, no name of a person. The first job, which reads files from outside, may not write anything; only the second may publish, and it runs nothing but GitHub's own step.
+name: Weather
+
+on:
+  schedule:
+    - cron: '12,42 * * * *'   # the satellites' picture of the hour arrives 39 minutes after it (measured on ten hours, 29 and 30 Dec 2026)
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:   # one at a time; a newer one waits, and what it publishes holds the newest push
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0   # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: The three libraries
+        continue-on-error: true
+        run: |
+          python3 -m pip install --quiet --disable-pip-version-check --only-binary=:all: --require-hashes -r weather-job/requirements.txt
+      - name: The last good set, from its own address
+        continue-on-error: true
+        run: python3 weather-job/fetch.py --last "https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/weather/" --raw "$RUNNER_TEMP/last"
+      - name: Fetch
+        continue-on-error: true
+        run: python3 weather-job/fetch.py --raw "$RUNNER_TEMP/raw"
+      - name: Build and check
+        continue-on-error: true
+        run: python3 weather-job/build.py --raw "$RUNNER_TEMP/raw" --prev "$RUNNER_TEMP/last" --out "$RUNNER_TEMP/new"
+      - name: Put the site together
+        run: python3 weather-job/site.py --repo . --new "$RUNNER_TEMP/new" --last "$RUNNER_TEMP/last" --out "$RUNNER_TEMP/site"
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf   # v5.0.1
+        with:
+          path: ${{ runner.temp }}/site
+
+  publish:
+    needs: make
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.go.outputs.page_url }}
+    steps:
+      - id: go
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346   # v5.0.1

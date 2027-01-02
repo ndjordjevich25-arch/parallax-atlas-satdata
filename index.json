@@ -1,0 +1,24 @@
+{
+ "v": 1,
+ "built": "2027-01-02T12:15Z",
+ "dir": "20270102T1215Z-0c863fff",
+ "files": {
+  "active.txt": {
+   "sha256": "a024c267eb29d4471bd8c7bfd158c31a563b640da10d7e4145a16a435f3ea321",
+   "bytes": 2625125
+  },
+  "other.txt": {
+   "sha256": "1223961be914ea7e6a3f8a096a2ad265303e1d634b30a0c1c4cb57f66d447c89",
+   "bytes": 2358540
+  },
+  "meta.json": {
+   "sha256": "2162aa3f345c394fd75d2a76997da0ecfe1660fff320fef3e4d7042388f1b8eb",
+   "bytes": 1220255
+  }
+ },
+ "epoch": {
+  "active": "2027-01-02T04:19Z",
+  "other": "2027-01-01T15:43Z"
+ },
+ "objects": 32370
+}

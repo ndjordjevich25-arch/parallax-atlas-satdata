@@ -1,0 +1,8 @@
+# The three libraries of the weather job (numpy, Pillow, netCDF4) and what netCDF4 needs, each at one exact version with its fingerprint: Python 3.13 on GitHub's Linux machines. pip refuses anything else.
+# To renew: pip download --no-deps --only-binary=:all: --python-version 3.13 --platform manylinux_2_28_x86_64 --platform manylinux_2_27_x86_64 NAME==VERSION, then pip hash *.whl, then the tests.
+numpy==2.5.3 --hash=sha256:a5fa86b80fd24bcd1aff83ad23be44ea323de3f787be8f8b15d4a65621e25321
+pillow==13.0.0 --hash=sha256:5f56499c1a74d2b862beb0c33b8016f99d095858455df9d21583bbbc1c15b582
+netCDF4==1.7.6 --hash=sha256:c451cbce0930cfbc332fb50080eaf7315558d0eb86dec62d6b888d5163d0a60d
+cftime==1.6.7 --hash=sha256:95f0aadc0528b937223b0ac11b2e0a56b5e9698250b19f7869b0faaec5bcd713
+certifi==2026.11.20 --hash=sha256:7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f
+packaging==26.4 --hash=sha256:81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2
